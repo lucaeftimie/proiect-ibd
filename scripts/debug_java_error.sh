@@ -1,0 +1,1 @@
+docker compose exec resourcemanager yarn logs -applicationId application_1796126566304_0001
