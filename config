@@ -17,7 +17,7 @@ CORE-SITE.XML_fs.defaultFS=hdfs://namenode
 
 HDFS-SITE.XML_dfs.namenode.rpc-address=namenode:8020
 HDFS-SITE.XML_dfs.replication=2
-HDFS-SITE.XML_dfs.datanode.du.reserved=10000000000
+HDFS-SITE.XML_dfs.datanode.du.reserved=0
 
 MAPRED-SITE.XML_mapreduce.framework.name=yarn
 MAPRED-SITE.XML_yarn.app.mapreduce.am.env=HADOOP_MAPRED_HOME=$$HADOOP_HOME
@@ -31,7 +31,7 @@ YARN-SITE.XML_yarn.nodemanager.vmem-check-enabled=false
 YARN-SITE.XML_yarn.nodemanager.aux-services=mapreduce_shuffle
 
 # Set to 1 if each Nodemanager has 1.0 CPU
-YARN-SITE.XML_yarn.nodemanager.resource.cpu-vcores=1
+YARN-SITE.XML_yarn.nodemanager.resource.cpu-vcores=2
 
 # Memory available for YARN container per NodeManager ( 2 nodes x 1024 MB = 2048 MB)
 YARN-SITE.XML_yarn.nodemanager.resource.memory-mb=2560
@@ -47,7 +47,7 @@ MAPRED-SITE.XML_mapreduce.map.java.opts=-Xmx800m
 MAPRED-SITE.XML_mapreduce.reduce.java.opts=-Xmx800m
 
 CAPACITY-SCHEDULER.XML_yarn.scheduler.capacity.maximum-applications=10000
-CAPACITY-SCHEDULER.XML_yarn.scheduler.capacity.maximum-am-resource-percent=0.1
+CAPACITY-SCHEDULER.XML_yarn.scheduler.capacity.maximum-am-resource-percent=0.25
 CAPACITY-SCHEDULER.XML_yarn.scheduler.capacity.resource-calculator=org.apache.hadoop.yarn.util.resource.DefaultResourceCalculator
 CAPACITY-SCHEDULER.XML_yarn.scheduler.capacity.root.queues=default
 CAPACITY-SCHEDULER.XML_yarn.scheduler.capacity.root.default.capacity=100

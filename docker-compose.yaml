@@ -29,7 +29,7 @@ services:
           ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
       volumes:
         - namenode_data:/tmp/hadoop-hadoop/dfs/name
-        - /home/luca/hadoop-staging:/staging
+        - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_staging:/staging
       deploy:
         resources:
           limits:
@@ -44,7 +44,7 @@ services:
       env_file:
         - ./config
       volumes:
-        - ./test.sh:/opt/test.sh
+        - ./docker_volumes/test.sh:/opt/test.sh
       deploy:
         resources:
           limits:
@@ -79,7 +79,7 @@ services:
       env_file:
         - ./config
       volumes: 
-        - /home/luca/hadoop-storage/dn1:/tmp/hadoop-hadoop/dfs/data
+        - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_storage/dn1:/tmp/hadoop-hadoop/dfs/data
       deploy:
         resources:
           limits:
@@ -92,11 +92,29 @@ services:
       env_file:
         - ./config
       volumes: 
-        - /home/luca/hadoop-storage/dn2:/tmp/hadoop-hadoop/dfs/data
+        - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_storage/dn2:/tmp/hadoop-hadoop/dfs/data
       deploy:
         resources:
           limits:
             memory: 768M
             cpus: '0.25'
+   spark:
+     build:
+       context: .
+       dockerfile: Dockerfile.spark
+     hostname: spark
+     ports:
+       - "4040:4040"
+     environment:
+       HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+       YARN_CONF_DIR: /opt/hadoop/etc/hadoop
+     volumes:
+       - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_staging:/staging
+       - /home/luca/proiecte/proiect_ibd/docker_volumes/spark_config:/opt/hadoop/etc/hadoop
+     deploy:
+       resources:
+         limits:
+           memory: 1.5G
+           cpus: '1.0'
 volumes:
   namenode_data:

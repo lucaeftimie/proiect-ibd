@@ -1,0 +1,25 @@
+FROM apache/spark:4.1.2-python3
+
+USER root
+
+# 1. Install Python 3.12 to match the Hadoop NodeManagers
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends software-properties-common && \
+    add-apt-repository ppa:deadsnakes/ppa -y && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends python3.12 python3.12-venv && \
+    rm -rf /var/lib/apt/lists/*
+
+# 2. Register the hadoop user (UID 1001, GID 100) using POSIX shell syntax
+RUN id -u hadoop >/dev/null 2>&1 || useradd -u 1001 -g 100 -d /tmp -s /bin/bash hadoop
+
+ENV PYSPARK_PYTHON=/usr/bin/python3.12
+ENV PYSPARK_DRIVER_PYTHON=/usr/bin/python3.12
+ENV HADOOP_USER_NAME=hadoop
+ENV HOME=/tmp
+ENV SPARK_SUBMIT_OPTS="-Duser.home=/tmp"
+
+USER hadoop
+
+ENTRYPOINT ["tail", "-f", "/dev/null"]
+
