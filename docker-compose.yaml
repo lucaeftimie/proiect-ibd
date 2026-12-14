@@ -1,107 +1,112 @@
 services:
-   namenode:
-      build: .
-      hostname: namenode
-      command: >
-        bash -c "if [ ! -d /tmp/hadoop-hadoop/dfs/name/current ]; then
-        hdfs namenode -format -force;
-        fi && hdfs namenode"
-      ports:
-        - 9870:9870
-      env_file:
-        - ./config
-      environment:
-          ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
-      volumes:
-        - /srv/hadoop/namenode/data:/tmp/hadoop-hadoop/dfs/name
-        - /srv/hadoop/staging:/staging
-      deploy:
-        resources:
-          limits:
-            memory: 1G
-            cpus: '1.0'
-   resourcemanager:
-      build: .
-      hostname: resourcemanager
-      command: ["yarn", "resourcemanager"]
-      ports:
-         - 8088:8088
-      env_file:
-        - ./config
-      deploy:
-        resources:
-          limits:
-            memory: 1G
-            cpus: '1.0'
-   nodemanager-a:
-      build: .
-      hostname: nodemanager-a
-      command: ["yarn", "nodemanager"]
-      env_file:
-        - ./config
-      deploy:
-        resources:
-          limits:
-            memory: 3.25G
-            cpus: '1.5'
-   nodemanager-b:
-      build: .
-      hostname: nodemanager-b
-      command: ["yarn", "nodemanager"]
-      env_file:
-        - ./config
-      deploy:
-        resources:
-          limits:
-            memory: 3.25G
-            cpus: '1.5'
-   datanode-a:
-      build: .
-      hostname: datanode-a
-      command: ["hdfs", "datanode"]
-      env_file:
-        - ./config
-      volumes: 
-        - /srv/hadoop/node1/data:/tmp/hadoop-hadoop/dfs/data
-        - /srv/hadoop/staging:/staging
-      deploy:
-        resources:
-          limits:
-            memory: 768M
-            cpus: '0.25'
-   datanode-b:
-      build: .
-      hostname: datanode-b
-      command: ["hdfs", "datanode"]
-      env_file:
-        - ./config
-      volumes: 
-        - /srv/hadoop/node2/data:/tmp/hadoop-hadoop/dfs/data
-        - /srv/hadoop/staging:/staging
-      deploy:
-        resources:
-          limits:
-            memory: 768M
-            cpus: '0.25'
-   spark:
-     build:
-       context: .
-       dockerfile: Dockerfile.spark
-     hostname: spark
-     ports:
-       - "4040:4040"
-       - "8888:8888"
-     environment:
-       HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
-       YARN_CONF_DIR: /opt/hadoop/etc/hadoop
-     volumes:
-       - /srv/spark/staging:/spark-staging
-       - /srv/hadoop/staging:/hadoop-staging
-       - /srv/spark/config:/opt/hadoop/etc/hadoop
-     deploy:
-       resources:
-         limits:
-           memory: 1.5G
-           cpus: '1.0'
-volumes:
-  namenode_data:
+  namenode:
+    build: .
+    hostname: namenode
+    command: >
+      bash -c "if [ ! -d /tmp/hadoop-hadoop/dfs/name/current ]; then
+      hdfs namenode -format -force;
+      fi && hdfs namenode"
+    ports:
+      - "9870:9870"
+    env_file:
+      - ./config
+    environment:
+      ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
+    volumes:
+      - ./docker_volumes/hadoop/namenode/data:/tmp/hadoop-hadoop/dfs/name
+      - ./docker_volumes/hadoop/staging:/staging
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+
+  resourcemanager:
+    build: .
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "8088:8088"
+    env_file:
+      - ./config
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+
+  nodemanager-a:
+    build: .
+    hostname: nodemanager-a
+    command: ["yarn", "nodemanager"]
+    env_file:
+      - ./config
+    deploy:
+      resources:
+        limits:
+          memory: 3.25G
+          cpus: '1.5'
+
+  nodemanager-b:
+    build: .
+    hostname: nodemanager-b
+    command: ["yarn", "nodemanager"]
+    env_file:
+      - ./config
+    deploy:
+      resources:
+        limits:
+          memory: 3.25G
+          cpus: '1.5'
+
+  datanode-a:
+    build: .
+    hostname: datanode-a
+    command: ["hdfs", "datanode"]
+    env_file:
+      - ./config
+    volumes:
+      - ./docker_volumes/hadoop/node1/data:/tmp/hadoop-hadoop/dfs/data
+      - ./docker_volumes/hadoop/staging:/staging
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: '0.25'
+
+  datanode-b:
+    build: .
+    hostname: datanode-b
+    command: ["hdfs", "datanode"]
+    env_file:
+      - ./config
+    volumes:
+      - ./docker_volumes/hadoop/node2/data:/tmp/hadoop-hadoop/dfs/data
+      - ./docker_volumes/hadoop/staging:/staging
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: '0.25'
+
+  spark:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    hostname: spark
+    ports:
+      - "4040:4040"
+      - "8888:8888"
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+      YARN_CONF_DIR: /opt/hadoop/etc/hadoop
+    volumes:
+      - ./docker_volumes/spark/staging:/spark-staging
+      - ./docker_volumes/hadoop/staging:/hadoop-staging
+      - ./docker_volumes/spark/config:/opt/hadoop/etc/hadoop
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+          cpus: '1.0'
+
