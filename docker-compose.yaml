@@ -1,18 +1,3 @@
-# Licensed to the Apache Software Foundation (ASF) under one or more
-# contributor license agreements.  See the NOTICE file distributed with
-# this work for additional information regarding copyright ownership.
-# The ASF licenses this file to You under the Apache License, Version 2.0
-# (the "License"); you may not use this file except in compliance with
-# the License.  You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-
 services:
    namenode:
       build: .
@@ -28,8 +13,8 @@ services:
       environment:
           ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
       volumes:
-        - namenode_data:/tmp/hadoop-hadoop/dfs/name
-        - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_staging:/staging
+        - /srv/hadoop/namenode/data:/tmp/hadoop-hadoop/dfs/name
+        - /srv/hadoop/staging:/staging
       deploy:
         resources:
           limits:
@@ -43,8 +28,6 @@ services:
          - 8088:8088
       env_file:
         - ./config
-      volumes:
-        - ./docker_volumes/test.sh:/opt/test.sh
       deploy:
         resources:
           limits:
@@ -79,7 +62,8 @@ services:
       env_file:
         - ./config
       volumes: 
-        - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_storage/dn1:/tmp/hadoop-hadoop/dfs/data
+        - /srv/hadoop/node1/data:/tmp/hadoop-hadoop/dfs/data
+        - /srv/hadoop/staging:/staging
       deploy:
         resources:
           limits:
@@ -92,7 +76,8 @@ services:
       env_file:
         - ./config
       volumes: 
-        - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_storage/dn2:/tmp/hadoop-hadoop/dfs/data
+        - /srv/hadoop/node2/data:/tmp/hadoop-hadoop/dfs/data
+        - /srv/hadoop/staging:/staging
       deploy:
         resources:
           limits:
@@ -109,8 +94,9 @@ services:
        HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
        YARN_CONF_DIR: /opt/hadoop/etc/hadoop
      volumes:
-       - /home/luca/proiecte/proiect_ibd/docker_volumes/hadoop_staging:/staging
-       - /home/luca/proiecte/proiect_ibd/docker_volumes/spark_config:/opt/hadoop/etc/hadoop
+       - /srv/spark/staging:/spark-staging
+       - /srv/hadoop/staging:/hadoop-staging
+       - /srv/spark/config:/opt/hadoop/etc/hadoop
      deploy:
        resources:
          limits:
