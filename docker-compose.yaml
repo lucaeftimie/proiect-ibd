@@ -90,6 +90,7 @@ services:
      hostname: spark
      ports:
        - "4040:4040"
+       - "8888:8888"
      environment:
        HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
        YARN_CONF_DIR: /opt/hadoop/etc/hadoop

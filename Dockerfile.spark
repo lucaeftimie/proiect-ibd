@@ -2,17 +2,32 @@ FROM apache/spark:4.1.2-python3
 
 USER root
 
-# 1. Install Python 3.12 to match the Hadoop NodeManagers
+# 1. Install Python 3.12 and curl
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends software-properties-common && \
+    apt-get install -y --no-install-recommends software-properties-common curl && \
     add-apt-repository ppa:deadsnakes/ppa -y && \
     apt-get update && \
     apt-get install -y --no-install-recommends python3.12 python3.12-venv && \
     rm -rf /var/lib/apt/lists/*
 
-# 2. Register the hadoop user (UID 1001, GID 100) using POSIX shell syntax
+# 2. Bootstrap pip for Python 3.12
+RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12
+
+# 3. Install JupyterLab and data visualization packages
+RUN python3.12 -m pip install --no-cache-dir --break-system-packages \
+    jupyterlab \
+    pandas \
+    pyarrow \
+    plotly \
+    seaborn \
+    matplotlib
+
+# 4. Register the hadoop user (UID 1001, GID 100) using POSIX shell syntax
 RUN id -u hadoop >/dev/null 2>&1 || useradd -u 1001 -g 100 -d /tmp -s /bin/bash hadoop
 
+# 5. Permanent environment variables (including PySpark + Py4J on PYTHONPATH)
+ENV SPARK_HOME=/opt/spark
+ENV PYTHONPATH="/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.9-src.zip"
 ENV PYSPARK_PYTHON=/usr/bin/python3.12
 ENV PYSPARK_DRIVER_PYTHON=/usr/bin/python3.12
 ENV HADOOP_USER_NAME=hadoop
@@ -21,5 +36,5 @@ ENV SPARK_SUBMIT_OPTS="-Duser.home=/tmp"
 
 USER hadoop
 
-ENTRYPOINT ["tail", "-f", "/dev/null"]
+ENTRYPOINT ["python3.12", "-m", "jupyterlab", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--notebook-dir=/spark-staging", "--IdentityProvider.token=''"]
 
